@@ -11,14 +11,28 @@ local MAX_ITEM_ID = 100000
 
 local items_schema = {'tuple', '#', {name='string'}, {quality='number'}, {level='number'}, {class='string'}, {subclass='string'}, {slot='string'}, {max_stack='number'}, {texture='string'}}
 local merchant_buy_schema = {'tuple', '#', {unit_price='number'}, {limited='boolean'}}
+local auctionable_item_names = {}
 
 _G.aux_items = {}
 _G.aux_item_ids = {}
+_G.aux_item_variants = {}
 _G.aux_auctionable_items = {}
 _G.aux_merchant_buy = {}
 _G.aux_merchant_sell = {}
 
 function LOAD()
+	for _, name in ipairs(aux_auctionable_items) do
+		auctionable_item_names[name] = true
+	end
+	for item_id, data_string in pairs(aux_items) do
+		local cached_data = persistence.read(items_schema, data_string)
+		local lower_name = strlower(cached_data.name)
+		aux_item_ids[lower_name] = aux_item_ids[lower_name] or item_id
+		aux_item_variants[lower_name] = aux_item_variants[lower_name] or {}
+		if not key(aux_item_variants[lower_name], item_id) then
+			tinsert(aux_item_variants[lower_name], item_id)
+		end
+	end
 	scan_wdb()
 
 	event_listener('MERCHANT_SHOW', on_merchant_show)
@@ -122,6 +136,47 @@ function M.item_id(item_name)
 	return aux_item_ids[strlower(item_name)]
 end
 
+function M.item_variants(item_name)
+	return aux_item_variants[strlower(item_name)] or empty
+end
+
+function M.clear_item_cache()
+	_G.aux_items = {}
+	_G.aux_item_ids = {}
+	_G.aux_item_variants = {}
+	_G.aux_auctionable_items = {}
+	wipe(auctionable_item_names)
+end
+
+function M.remember_item(item_id, name, quality, level, class, subclass, max_stack, slot, texture)
+	if not item_id or not name then return end
+
+	local lower_name = strlower(name)
+	aux_item_ids[lower_name] = aux_item_ids[lower_name] or item_id
+	aux_item_variants[lower_name] = aux_item_variants[lower_name] or {}
+	if not key(aux_item_variants[lower_name], item_id) then
+		tinsert(aux_item_variants[lower_name], item_id)
+	end
+	aux_items[item_id] = persistence.write(items_schema, temp-O(
+		'name', name,
+		'quality', quality,
+		'level', level,
+		'class', class,
+		'subclass', subclass,
+		'slot', slot,
+		'max_stack', max_stack,
+		'texture', texture
+	))
+
+	if not auctionable_item_names[lower_name] then
+		local tooltip = info.tooltip('link', 'item:' .. item_id)
+		if info.auctionable(tooltip, quality) then
+			tinsert(aux_auctionable_items, lower_name)
+			auctionable_item_names[lower_name] = true
+		end
+	end
+end
+
 function merchant_buy_scan()
 	local incomplete_data
 	for i = 1, GetMerchantNumItems() do
@@ -177,22 +232,8 @@ function scan_wdb(item_id)
 	while processed <= 100 and item_id <= MAX_ITEM_ID do
 		local itemstring = 'item:' .. item_id
 		local name, _, quality, level, class, subclass, max_stack, slot, texture = GetItemInfo(itemstring)
-		if name and not aux_item_ids[strlower(name)] then
-			aux_item_ids[strlower(name)] = item_id
-			aux_items[item_id] = persistence.write(items_schema, temp-O(
-				'name', name,
-				'quality', quality,
-				'level', level,
-				'class', class,
-				'subclass', subclass,
-				'slot', slot,
-				'max_stack', max_stack,
-				'texture', texture
-			))
-			local tooltip = info.tooltip('link', itemstring)
-			if info.auctionable(tooltip, quality) then
-				tinsert(aux_auctionable_items, strlower(name))
-			end
+		if name and not aux_items[item_id] then
+			remember_item(item_id, name, quality, level, class, subclass, max_stack, slot, texture)
 			processed = processed + 1
 		end
 		item_id = item_id + 1
@@ -205,15 +246,27 @@ function scan_wdb(item_id)
 	end
 end
 
-function M.populate_wdb(item_id)
+function M.populate_wdb(item_id, max_item_id)
 	item_id = item_id or MIN_ITEM_ID
-	if item_id > MAX_ITEM_ID then
+	max_item_id = max_item_id or MAX_ITEM_ID
+	if item_id > max_item_id then
 		print'Cache populated.'
 		return
 	end
-	if not GetItemInfo('item:' .. item_id) then
+	local name, _, quality, level, class, subclass, max_stack, slot, texture = GetItemInfo('item:' .. item_id)
+	if name then
+		remember_item(item_id, name, quality, level, class, subclass, max_stack, slot, texture)
+	else
 		print('Fetching item ' .. item_id .. '.')
 		AuxTooltip:SetHyperlink('item:' .. item_id)
+		thread(remember_wdb_item, item_id)
 	end
-	thread(populate_wdb, item_id + 1)
+	thread(populate_wdb, item_id + 1, max_item_id)
+end
+
+function remember_wdb_item(item_id)
+	local name, _, quality, level, class, subclass, max_stack, slot, texture = GetItemInfo('item:' .. item_id)
+	if name then
+		remember_item(item_id, name, quality, level, class, subclass, max_stack, slot, texture)
+	end
 end

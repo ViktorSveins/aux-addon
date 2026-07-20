@@ -47,13 +47,22 @@ function SlashCmdList.AUX(command)
     elseif arguments[1] == 'tooltip' and arguments[2] == 'disenchant' and arguments[3] == 'distribution' then
 	    tooltip_settings.disenchant_distribution = not tooltip_settings.disenchant_distribution
         print('tooltip disenchant distribution ' .. status(tooltip_settings.disenchant_distribution))
-    elseif arguments[1] == 'clear' and arguments[2] == 'item' and arguments[3] == 'cache' then
-	    _G.aux_items = {}
-	    _G.aux_item_ids = {}
-	    _G.aux_auctionable_items = {}
+	elseif arguments[1] == 'clear' and arguments[2] == 'item' and arguments[3] == 'cache' then
+		cache.clear_item_cache()
         print('Item cache cleared.')
-    elseif arguments[1] == 'populate' and arguments[2] == 'wdb' then
-	    cache.populate_wdb()
+	elseif arguments[1] == 'populate' and arguments[2] == 'wdb' then
+		local first_id = tonumber(arguments[3])
+		local last_id = tonumber(arguments[4])
+		if first_id and last_id and first_id <= last_id then
+			cache.populate_wdb(first_id, last_id)
+		elseif not first_id and not last_id then
+			cache.populate_wdb()
+		else
+			print('Usage: /aux populate wdb [first-id last-id]')
+		end
+	elseif arguments[1] == 'query' and arguments[2] == 'delay' and tonumber(arguments[3]) then
+		_G.aux_query_delay = bounded(0, 10, tonumber(arguments[3]))
+		print('query delay ' .. aux_query_delay .. 's')
 	else
 		print('Usage:')
 		print('- scale [' .. color.blue(aux_scale) .. ']')
@@ -66,6 +75,7 @@ function SlashCmdList.AUX(command)
 		print('- tooltip disenchant value [' .. status(tooltip_settings.disenchant_value) .. ']')
 		print('- tooltip disenchant distribution [' .. status(tooltip_settings.disenchant_distribution) .. ']')
 		print('- clear item cache')
-		print('- populate wdb')
+		print('- populate wdb [first-id last-id]')
+		print('- query delay [' .. aux_query_delay .. 's]')
     end
 end

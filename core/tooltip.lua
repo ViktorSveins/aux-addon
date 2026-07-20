@@ -45,7 +45,7 @@ function LOAD()
         local name, _, quality = GetItemInfo(arg[1])
         local tmp = A(orig(unpack(arg)))
         if not IsShiftKeyDown() and not IsControlKeyDown() and name then
-            local color_code = select(4, GetItemQualityColor(quality))
+			local _, _, _, color_code = info.quality_color(quality)
             local link = color_code ..  '|H' .. arg[1] .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
             extend_tooltip(ItemRefTooltip, link, 1)
         end
@@ -79,6 +79,9 @@ function M.extend_tooltip(tooltip, link, quantity)
     end
 
     if item_info and level then
+		if getn(cache.item_variants(item_info.name)) > 1 then
+			tooltip:AddLine('CoA variant item ID: ' .. item_id, .6, .8, 1)
+		end
         local distribution = disenchant.distribution(item_info.slot, item_info.quality, level)
         if #distribution > 0 then
             if settings.disenchant_distribution then
@@ -143,7 +146,7 @@ end
 function game_tooltip_hooks:SetHyperlink(itemstring)
     local name, _, quality = GetItemInfo(itemstring)
     if name then
-        local hex = select(4, GetItemQualityColor(quality))
+		local _, _, _, hex = info.quality_color(quality)
         local link = hex ..  '|H' .. itemstring .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
         extend_tooltip(GameTooltip, link, 1)
     end
@@ -189,7 +192,7 @@ function game_tooltip_hooks:SetInboxItem(index)
     local id = name and cache.item_id(name)
     if id then
         local _, itemstring, quality = GetItemInfo(id)
-        local hex = select(4, GetItemQualityColor(tonumber(quality)))
+		local _, _, _, hex = info.quality_color(tonumber(quality))
         local link = hex ..  '|H' .. itemstring .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
         extend_tooltip(GameTooltip, link, quantity)
     end

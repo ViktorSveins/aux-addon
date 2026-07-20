@@ -138,11 +138,35 @@ function M.distribution(slot, quality, level)
 	            temp-O('item_id', 22447, 'min_quantity', 2, 'max_quantity', 3, 'probability', p(.22, .75)),
 	            temp-O('item_id', 22448, 'min_quantity', 1, 'max_quantity', 1, 'probability', p(.03, .03))
 			)
-        elseif level <= 70 then
+        elseif level <= 79 then
+            return temp-A(
+	            temp-O('item_id', 22445, 'min_quantity', 1, 'max_quantity', 3, 'probability', p(.75, .22)),
+	            temp-O('item_id', 22447, 'min_quantity', 1, 'max_quantity', 3, 'probability', p(.22, .75)),
+	            temp-O('item_id', 22448, 'min_quantity', 1, 'max_quantity', 1, 'probability', .03)
+			)
+        elseif level <= 99 then
             return temp-A(
 	            temp-O('item_id', 22445, 'min_quantity', 2, 'max_quantity', 3, 'probability', p(.75, .22)),
+	            temp-O('item_id', 22447, 'min_quantity', 2, 'max_quantity', 3, 'probability', p(.22, .75)),
+	            temp-O('item_id', 22448, 'min_quantity', 1, 'max_quantity', 1, 'probability', .03)
+			)
+        elseif level <= 120 then
+            return temp-A(
+	            temp-O('item_id', 22445, 'min_quantity', 2, 'max_quantity', 5, 'probability', p(.75, .22)),
 	            temp-O('item_id', 22446, 'min_quantity', 1, 'max_quantity', 2, 'probability', p(.22, .75)),
-	            temp-O('item_id', 22445, 'min_quantity', 2, 'max_quantity', 5, 'probability', p(.03, .03))
+	            temp-O('item_id', 22449, 'min_quantity', 1, 'max_quantity', 1, 'probability', .03)
+			)
+        elseif level <= 151 then
+            return temp-A(
+	            temp-O('item_id', 34054, 'min_quantity', 2, 'max_quantity', 3, 'probability', p(.75, .22)),
+	            temp-O('item_id', 34056, 'min_quantity', 1, 'max_quantity', 3, 'probability', p(.22, .75)),
+	            temp-O('item_id', 34053, 'min_quantity', 1, 'max_quantity', 1, 'probability', .03)
+			)
+        else
+            return temp-A(
+	            temp-O('item_id', 34054, 'min_quantity', 4, 'max_quantity', 7, 'probability', p(.75, .22)),
+	            temp-O('item_id', 34055, 'min_quantity', 1, 'max_quantity', 2, 'probability', p(.22, .75)),
+	            temp-O('item_id', 34052, 'min_quantity', 1, 'max_quantity', 1, 'probability', .03)
 			)
         end
     elseif quality == RARE then
@@ -166,6 +190,14 @@ function M.distribution(slot, quality, level)
             return temp-A(temp-O('item_id', 14344, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
         elseif level <= 65 then
             return temp-A(temp-O('item_id', 22448, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
+        elseif level <= 99 then
+            return temp-A(temp-O('item_id', 22448, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
+        elseif level <= 115 then
+            return temp-A(temp-O('item_id', 22449, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 22450, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
+        elseif level <= 164 then
+            return temp-A(temp-O('item_id', 34053, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 34057, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
+        else
+            return temp-A(temp-O('item_id', 34052, 'min_quantity', 1, 'max_quantity', 1, 'probability', .995), temp-O('item_id', 34057, 'min_quantity', 1, 'max_quantity', 1, 'probability', .005))
         end
     elseif quality == EPIC then
         if level <= 40 then
@@ -178,8 +210,18 @@ function M.distribution(slot, quality, level)
             return temp-A(temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 1, 'probability', 1))
         elseif level <= 60 then
             return temp-A(temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 2, 'probability', 1))
-        elseif level <= 65 then
+        elseif level <= 75 then
+            return temp-A(temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 2, 'probability', 1))
+        elseif level <= 80 then
+            return temp-A(temp-O('item_id', 20725, 'min_quantity', 1, 'max_quantity', 1, 'probability', .5), temp-O('item_id', 20725, 'min_quantity', 2, 'max_quantity', 2, 'probability', .5))
+        elseif level <= 100 then
             return temp-A(temp-O('item_id', 22450, 'min_quantity', 1, 'max_quantity', 2, 'probability', 1))
+        elseif level <= 164 then
+            return temp-A(temp-O('item_id', 22450, 'min_quantity', 1, 'max_quantity', 1, 'probability', .33), temp-O('item_id', 22450, 'min_quantity', 2, 'max_quantity', 2, 'probability', .67))
+        elseif level <= 200 then
+            return temp-A(temp-O('item_id', 34057, 'min_quantity', 1, 'max_quantity', 1, 'probability', 1))
+        else
+            return temp-A(temp-O('item_id', 34057, 'min_quantity', 1, 'max_quantity', 2, 'probability', 1))
         end
     end
     return {}

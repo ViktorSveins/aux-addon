@@ -300,11 +300,8 @@ function update_item_configuration()
         hide_checkbox:Show()
 
         item.texture:SetTexture(selected_item.texture)
-        item.name:SetText('[' .. selected_item.name .. ']')
-        do
-            local color = ITEM_QUALITY_COLORS[selected_item.quality]
-            item.name:SetTextColor(color.r, color.g, color.b)
-        end
+        item.name:SetText('[' .. info.variant_name(selected_item.item_id, selected_item.name, selected_item.quality) .. ']')
+        item.name:SetTextColor(info.quality_color(selected_item.quality))
         if selected_item.aux_quantity > 1 then
             item.count:SetText(selected_item.aux_quantity)
         else
@@ -314,23 +311,17 @@ function update_item_configuration()
         stack_size_slider.editbox:SetNumber(stack_size_slider:GetValue())
         stack_count_slider.editbox:SetNumber(stack_count_slider:GetValue())
 
-        local deposit_factor = UnitFactionGroup'npc' and 0.05 or 0.25
         local duration_value = UIDropDownMenu_GetSelectedValue(duration_dropdown)
-        local duration_factor = duration_value and (duration_value / 120) or nil
         local stack_size = selected_item.max_charges and 1 or stack_size_slider:GetValue()
         local stack_count = stack_count_slider:GetValue()
 
-        -- Calcul sécurisé du dépôt avec minimum 1 silver par stack
         local amount = 0
-        if selected_item.unit_vendor_price and duration_factor then
-            amount = floor(selected_item.unit_vendor_price * deposit_factor * stack_size) * stack_count * duration_factor
-            local min_deposit = 100 * stack_count -- 1 silver = 100 copper
-            if amount < min_deposit then
-                amount = min_deposit
-            end
-        else
-            amount = 100 * stack_count -- dépôt minimum si données manquantes
-        end
+		if CalculateAuctionDeposit and duration_value then
+			amount = CalculateAuctionDeposit(duration_value, 1, unit_start_price * stack_size, unit_buyout_price * stack_size) * stack_size * stack_count
+		elseif selected_item.unit_vendor_price and duration_value then
+			local deposit_factor = UnitFactionGroup'npc' and 0.05 or 0.25
+			amount = floor(selected_item.unit_vendor_price * deposit_factor * stack_size) * stack_count * duration_value / 120
+		end
 
         deposit:SetText('Deposit: ' .. money.to_string(amount, nil, nil, color.text.enabled))
 

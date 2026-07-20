@@ -8,6 +8,8 @@ local history = require 'aux.core.history'
 
 local PAGE_SIZE = 50
 
+_G.aux_query_delay = _G.aux_query_delay or .2
+
 do
 	local scan_states = {}
 
@@ -116,7 +118,9 @@ do
 	end
 	function submit_query()
 		if state.stopped then return end
-		return when(CanSendAuctionQuery, submit)
+		return when(function()
+			return CanSendAuctionQuery() and (not state.last_list_query or GetTime() - state.last_list_query >= aux_query_delay)
+		end, submit)
 	end
 end
 

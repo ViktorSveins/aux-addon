@@ -389,7 +389,11 @@ function suggestions(filter)
 
     -- rarities
     if not filter.blizzard.quality then
-        for i = 0, 4 do tinsert(suggestions, _G['ITEM_QUALITY' .. i .. '_DESC']) end
+		local i = 0
+		while _G['ITEM_QUALITY' .. i .. '_DESC'] do
+			tinsert(suggestions, _G['ITEM_QUALITY' .. i .. '_DESC'])
+			i = i + 1
+		end
     end
 
     -- item names
@@ -477,6 +481,9 @@ function blizzard_query(filter)
     local item_info, class_index, subclass_index, slot_index
     local item_id = filters.name and cache.item_id(filters.name)
     item_info = item_id and info.item(item_id)
+	if item_info and getn(cache.item_variants(filters.name)) > 1 then
+		item_info = nil
+	end
     if filters.exact and item_info then
         class_index = info.item_class_index(item_info.class)
         subclass_index = info.item_subclass_index(class_index or 0, item_info.subclass)

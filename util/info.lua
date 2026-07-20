@@ -107,10 +107,15 @@ function M.auction(index, query_type)
         local item_id, suffix_id, unique_id, enchant_id = parse_link(link)
         local item_info = temp-item(item_id, suffix_id, unique_id, enchant_id)
 
-        local name, texture, count, quality, usable, level, start_price, min_increment, buyout_price, high_bid, high_bidder, owner, sale_status = GetAuctionItemInfo(query_type, index)
+        local name, texture, count, quality, usable, required_level, start_price, min_increment, buyout_price, high_bid, high_bidder, owner, sale_status = GetAuctionItemInfo(query_type, index)
 
     	local duration = GetAuctionItemTimeLeft(query_type, index)
         local tooltip, tooltip_money = tooltip('auction', query_type, index)
+		required_level = tooltip_required_level(tooltip) or required_level or item_info.level or 0
+		local cached_item = cache.item_info(item_id)
+		if not cached_item or required_level ~= cached_item.level then
+			cache.remember_item(item_id, item_info.name, item_info.quality, required_level, item_info.class, item_info.subclass, item_info.max_stack, item_info.slot, item_info.texture)
+		end
         local max_charges = max_item_charges(item_id)
         local charges = max_charges and item_charges(tooltip)
         local aux_quantity = charges or count
@@ -131,7 +136,7 @@ function M.auction(index, query_type)
 
             'name', name,
             'texture', texture,
-            'level', item_info.level,
+            'level', required_level,
             'type', item_info.type,
             'subtype', item_info.subtype,
             'slot', item_info.slot,
@@ -255,7 +260,8 @@ function M.display_name(item_id, no_brackets, no_color)
             name = '[' .. name .. ']'
         end
         if not no_color then
-            name = select(4, GetItemQualityColor(item_info.quality)) .. name .. FONT_COLOR_CODE_CLOSE
+			local _, _, _, hex = quality_color(item_info.quality)
+			name = hex .. name .. FONT_COLOR_CODE_CLOSE
         end
         return name
     end
@@ -264,8 +270,7 @@ end
 function M.auctionable(tooltip, quality, strict)
     local status = tooltip[2] and tooltip[2].left_text
     local durability, max_durability = durability(tooltip)
-    return (not quality or quality < 6)
-            and status ~= ITEM_BIND_ON_PICKUP
+    return status ~= ITEM_BIND_ON_PICKUP
             and status ~= ITEM_BIND_QUEST
             and status ~= ITEM_SOULBOUND
             and (not tooltip_match(ITEM_CONJURED, tooltip) or tooltip_find(ITEM_MIN_LEVEL, tooltip) > 1)
@@ -323,6 +328,8 @@ do
 		[20745] = 5,
 		[20747] = 5,
 		[20748] = 5,
+		[22521] = 5,
+		[22522] = 5,
 
 		-- discombobulator
 		[4388] = 5,
@@ -334,6 +341,16 @@ do
         -- deflector
         [4376] = 5,
         [4386] = 5,
+
+		-- drums
+		[29528] = 50,
+		[29529] = 50,
+		[29530] = 50,
+		[29531] = 50,
+		[29532] = 50,
+		[39972] = 50,
+		[49633] = 50,
+		[49634] = 50,
 
 		-- ... TODO
 	}
@@ -372,6 +389,11 @@ end
 function M.item(item_id, suffix_id)
     local itemstring = itemstring(item_id, suffix_id)
     local name, itemstring, quality, level, class, subclass, max_stack, slot, texture = GetItemInfo(itemstring)
+	if name and not key(cache.item_variants(name), item_id) then
+		cache.remember_item(item_id, name, quality, level, class, subclass, max_stack, slot, texture)
+	end
+	local cached_item = cache.item_info(item_id)
+	level = cached_item and cached_item.level or level
     return name and O(
         'name', name,
         'itemstring', itemstring,
@@ -410,12 +432,36 @@ function M.item_slot_index(class_index, subclass_index, slot_name)
 end
 
 function M.item_quality_index(item_quality)
-    for i = 0, 4 do
+	local i = 0
+	while _G['ITEM_QUALITY' .. i .. '_DESC'] do
         local quality = _G['ITEM_QUALITY' .. i .. '_DESC']
         if strupper(item_quality) == strupper(quality) then
             return i, quality
         end
+		i = i + 1
     end
+end
+
+function M.tooltip_required_level(tooltip)
+	local pattern = '^' .. gsub(gsub(ITEM_MIN_LEVEL, '%%d', '(%%d+)'), '%%%d+%$d', '(%%d+)') .. '$'
+	for _, line in pairs(tooltip) do
+		local level = tonumber(select(3, strfind(line.left_text or '', pattern)))
+			or tonumber(select(3, strfind(line.right_text or '', pattern)))
+		if level then return level end
+	end
+end
+
+function M.quality_color(quality)
+	local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
+	return color.r, color.g, color.b, color.hex or select(4, GetItemQualityColor(quality or 1))
+end
+
+function M.variant_name(item_id, name, quality)
+	if getn(cache.item_variants(name)) > 1 then
+		local quality_name = _G['ITEM_QUALITY' .. (quality or 1) .. '_DESC'] or UNKNOWN
+		return format('%s [%s #%s]', name, quality_name, item_id)
+	end
+	return name
 end
 
 function M.get_inventory()

@@ -388,7 +388,9 @@ function initialize_quality_dropdown()
 		update_form()
 	end
 	UIDropDownMenu_AddButton(O('text', ALL, 'value', -1, 'func', on_click))
-	for i = 0, 4 do
+	local i = 0
+	while _G['ITEM_QUALITY' .. i .. '_DESC'] do
 		UIDropDownMenu_AddButton(O('text', _G['ITEM_QUALITY' .. i .. '_DESC'], 'value', i, 'func', on_click))
+		i = i + 1
 	end
 end

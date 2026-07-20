@@ -1,8 +1,11 @@
 ## Interface: 30300
 ## Author: shirsig
 ## Title: aux
-## Notes: Auction House replacement
-## SavedVariables: aux, aux_scale, aux_post_bid, aux_ignore_owner, aux_items, aux_item_ids, aux_auctionable_items, aux_merchant_buy, aux_merchant_sell
+## Version: Ascension-CoA-e9a315b-coa3
+## Notes: Auction House replacement for Ascension CoA (3.3.5a)
+## X-Source: https://github.com/Deiwulf/Aux-addon-Ascension
+## X-Source-Revision: e9a315b0d5f635141e5e459b1cb1cdab80e2f399
+## SavedVariables: aux, aux_scale, aux_post_bid, aux_ignore_owner, aux_query_delay, aux_items, aux_item_ids, aux_item_variants, aux_auctionable_items, aux_merchant_buy, aux_merchant_sell
 
 libs\compat.lua
 libs\module.lua

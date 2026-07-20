@@ -32,9 +32,8 @@ function M:render()
 				row.highlight:Hide()
 			end
 			row.item.texture:SetTexture(item_record.texture)
-			row.item.name:SetText('[' .. item_record.name .. ']')
-			local color = ITEM_QUALITY_COLORS[item_record.quality]
-			row.item.name:SetTextColor(color.r, color.g, color.b)
+			row.item.name:SetText('[' .. info.variant_name(item_record.item_id, item_record.name, item_record.quality) .. ']')
+			row.item.name:SetTextColor(info.quality_color(item_record.quality))
 			if item_record.aux_quantity > 1 then
 				row.item.count:SetText(item_record.aux_quantity)
 			else
