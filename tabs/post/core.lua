@@ -274,6 +274,24 @@ function validate_parameters()
     post_button:Enable()
 end
 
+local function auction_deposit(item_key, duration, start_price, buyout_price)
+    for slot in info.inventory do
+	    temp(slot)
+        local item_info = temp-info.container_item(unpack(slot))
+        if item_info and item_info.item_key == item_key then
+            ClearCursor()
+            PickupContainerItem(unpack(slot))
+            ClickAuctionSellItemButton()
+            local amount = CalculateAuctionDeposit(duration, 1, start_price, buyout_price) or 0
+            ClearCursor()
+            ClickAuctionSellItemButton()
+            ClearCursor()
+            return amount
+        end
+    end
+    return 0
+end
+
 function update_item_configuration()
     if not selected_item then
         refresh_button:Disable()
@@ -317,7 +335,7 @@ function update_item_configuration()
 
         local amount = 0
 		if CalculateAuctionDeposit and duration_value then
-			amount = CalculateAuctionDeposit(duration_value, 1, unit_start_price * stack_size, unit_buyout_price * stack_size) * stack_size * stack_count
+			amount = auction_deposit(selected_item.key, duration_value, unit_start_price * stack_size, unit_buyout_price * stack_size) * stack_size * stack_count
 		elseif selected_item.unit_vendor_price and duration_value then
 			local deposit_factor = UnitFactionGroup'npc' and 0.05 or 0.25
 			amount = floor(selected_item.unit_vendor_price * deposit_factor * stack_size) * stack_count * duration_value / 120
