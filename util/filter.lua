@@ -479,7 +479,7 @@ function blizzard_query(filter)
     local filters = filter.blizzard
     local query = O('name', filters.name)
 	if not filters.exact then
-	    for key in pairs(temp-S('min_level', 'max_level', 'class', 'subclass', 'slot', 'usable', 'quality')) do
+	    for key in pairs(temp-S('class', 'subclass', 'slot', 'usable', 'quality')) do
             query[key] = index(filters[key], 2)
 	    end
     end
@@ -498,6 +498,11 @@ function validator(filter)
         if filter.blizzard.exact and strlower(info.item(record.item_id).name) ~= filter.blizzard.name then
             return false
         end
+		local min_level = index(filter.blizzard.min_level, 2)
+		local max_level = index(filter.blizzard.max_level, 2)
+		if min_level and record.level < min_level or max_level and record.level > max_level then
+			return false
+		end
         local stack = temp-T
         for i = getn(filter.post), 1, -1 do
             local type, name, param = unpack(filter.post[i])
